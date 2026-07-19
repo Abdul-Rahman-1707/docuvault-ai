@@ -109,9 +109,17 @@ RUN_INTEGRATION_TESTS=true mvn verify # + Testcontainers end-to-end (needs Docke
 - **Redis rate limiting on the expensive path** — each chat request fans out to an embedding call plus an LLM call; a fixed-window limiter caps cost per user.
 - **Storage behind an interface** — `StorageService` has a local-disk implementation; an S3 implementation drops in for AWS deployment.
 
+## AWS deployment
+
+The full stack deploys to AWS with Terraform — VPC, ECS Fargate, ALB path routing, RDS Postgres (pgvector), ElastiCache Redis, S3 document storage via IAM task roles, and SSM-managed secrets. Switch the backend to S3 with `STORAGE_TYPE=s3`. See [infra/terraform](infra/terraform/README.md).
+
+## Interview prep
+
+[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) walks through every design decision (why Kafka, why pgvector, why SSE, multi-tenancy, hallucination control) with the follow-up questions interviewers ask.
+
 ## Roadmap
 
-- [ ] S3 storage implementation + ECS/Fargate deployment (Terraform)
+- [x] S3 storage implementation + ECS/Fargate deployment (Terraform)
 - [ ] Hybrid retrieval (BM25 + vector) with reranking
 - [ ] Document-level sharing and team workspaces
 - [ ] Evaluation harness (RAG answer faithfulness scoring)

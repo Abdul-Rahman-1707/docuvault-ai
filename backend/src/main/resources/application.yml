@@ -70,7 +70,11 @@ docuvault:
     secret: ${JWT_SECRET:change-me-please-this-is-a-dev-only-secret-key!!}
     expiration-ms: 86400000
   storage:
+    type: ${STORAGE_TYPE:local}          # local | s3
     location: ${STORAGE_DIR:./data/uploads}
+    s3:
+      bucket: ${S3_BUCKET:}
+      region: ${AWS_REGION:us-east-1}
   ingestion:
     topic: documents.uploaded
     chunk-size: 512

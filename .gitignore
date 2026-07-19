@@ -11,6 +11,13 @@ node_modules/
 data/
 *.log
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.terraform.lock.hcl
+
 # IDE
 .idea/
 .vscode/
