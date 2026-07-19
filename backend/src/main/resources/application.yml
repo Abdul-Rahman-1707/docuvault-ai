@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: docuvault-backend
+
+  threads:
+    virtual:
+      enabled: true
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 30MB
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/docuvault}
+    username: ${DB_USER:docuvault}
+    password: ${DB_PASSWORD:docuvault}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: docuvault-ingestion
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ai.docuvault.ingestion
+
+  ai:
+    model:
+      chat: anthropic
+      embedding: openai
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        options:
+          model: ${CHAT_MODEL:claude-opus-4-8}
+          max-tokens: 2048
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      embedding:
+        options:
+          model: text-embedding-3-small
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+docuvault:
+  jwt:
+    # Override in production. Must be >= 32 bytes for HS256.
+    secret: ${JWT_SECRET:change-me-please-this-is-a-dev-only-secret-key!!}
+    expiration-ms: 86400000
+  storage:
+    location: ${STORAGE_DIR:./data/uploads}
+  ingestion:
+    topic: documents.uploaded
+    chunk-size: 512
+  rag:
+    top-k: 6
+    similarity-threshold: 0.25
+  rate-limit:
+    chat-requests-per-minute: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    ai.docuvault: INFO
